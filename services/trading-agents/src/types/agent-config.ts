@@ -1,0 +1,246 @@
+import { LLMProvider } from './config';
+
+/**
+ * Configuration for individual agent LLM settings
+ */
+export interface AgentLLMConfig {
+  provider: LLMProvider;
+  model: string;
+  apiKey?: string;
+  baseUrl?: string | undefined;
+  temperature?: number;
+  maxTokens?: number;
+  timeout?: number;
+  parallelism?: number;
+  runMode?: 'standard' | 'fast' | 'safe';
+  // When true, this agent is allowed to use embedding models as its primary LLM
+  // (defaults to false). Primarily embedding models should be used for memory
+  // operations; this flag allows an analyst to explicitly accept an embedding
+  // model as a primary model if desired.
+  allowEmbeddingModel?: boolean;
+  // Optional explicit embedding model ID to use for memory/embedding tasks for this agent
+  embeddingModel?: string;
+}
+
+/**
+ * Configuration for different agent types
+ */
+export interface AgentTypeConfigs {
+  // Analysts
+  marketAnalyst?: AgentLLMConfig;
+  socialAnalyst?: AgentLLMConfig;
+  newsAnalyst?: AgentLLMConfig;
+  fundamentalsAnalyst?: AgentLLMConfig;
+  
+  // Researchers
+  bullResearcher?: AgentLLMConfig;
+  bearResearcher?: AgentLLMConfig;
+  researchManager?: AgentLLMConfig;
+  
+  // Risk Management
+  riskyAnalyst?: AgentLLMConfig;
+  safeAnalyst?: AgentLLMConfig;
+  neutralAnalyst?: AgentLLMConfig;
+  portfolioManager?: AgentLLMConfig;
+  
+  // Trader
+  trader?: AgentLLMConfig;
+  
+  // Default fallback configuration
+  default: AgentLLMConfig;
+}
+
+/**
+ * Enhanced configuration that supports per-agent LLM providers
+ */
+export interface EnhancedTradingAgentsConfig {
+  // Original config fields
+  projectDir: string;
+  resultsDir: string;
+  dataDir: string;
+  dataCacheDir: string;
+  
+  // Enhanced LLM configuration
+  agents: AgentTypeConfigs;
+  
+  // Debate and discussion settings
+  maxDebateRounds: number;
+  maxRiskDiscussRounds: number;
+  maxRecurLimit: number;
+  
+  // Tool settings
+  onlineTools: boolean;
+  
+  // API Keys for data providers
+  finnhubApiKey?: string;
+  redditClientId?: string;
+  redditClientSecret?: string;
+  redditUsername?: string;
+  redditPassword?: string;
+  newsApiKey?: string;
+  alphaVantageApiKey?: string;
+}
+
+/**
+ * Agent type enumeration for configuration
+ */
+export type AgentConfigType = 
+  | 'marketAnalyst'
+  | 'socialAnalyst' 
+  | 'newsAnalyst'
+  | 'fundamentalsAnalyst'
+  | 'bullResearcher'
+  | 'bearResearcher'
+  | 'researchManager'
+  | 'riskyAnalyst'
+  | 'safeAnalyst'
+  | 'neutralAnalyst'
+  | 'portfolioManager'
+  | 'trader';
+
+/**
+ * Mapping from agent types to config keys
+ */
+export const AGENT_TYPE_TO_CONFIG_KEY: Record<string, AgentConfigType> = {
+  'market': 'marketAnalyst',
+  'market_analyst': 'marketAnalyst',
+  'social': 'socialAnalyst',
+  'social_analyst': 'socialAnalyst',
+  'social_media_analyst': 'socialAnalyst',
+  'news': 'newsAnalyst',
+  'news_analyst': 'newsAnalyst',
+  'fundamentals': 'fundamentalsAnalyst',
+  'fundamentals_analyst': 'fundamentalsAnalyst',
+  'bull': 'bullResearcher',
+  'bull_researcher': 'bullResearcher',
+  'bear': 'bearResearcher',
+  'bear_researcher': 'bearResearcher',
+  'research_manager': 'researchManager',
+  'risky': 'riskyAnalyst',
+  'risky_analyst': 'riskyAnalyst',
+  'aggressive_debator': 'riskyAnalyst',
+  'safe': 'safeAnalyst',
+  'safe_analyst': 'safeAnalyst',
+  'conservative_debator': 'safeAnalyst',
+  'neutral': 'neutralAnalyst',
+  'neutral_analyst': 'neutralAnalyst',
+  'neutral_debator': 'neutralAnalyst',
+  'portfolio_manager': 'portfolioManager',
+  'trader': 'trader'
+};
+
+/**
+ * Default configurations for different agent roles
+ * The models come from environment variables only; blank when none is set
+ */
+export const DEFAULT_AGENT_CONFIGS: AgentTypeConfigs = {
+  default: {
+    provider: 'remote_lmstudio', // Default provider - should be specified in config.json
+    model: process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.7, // Set via config.json or override in runtime config
+    maxTokens: 2000,
+    timeout: 30000
+  },
+  
+  // Analysts - fast models for data processing
+  // Each can be overridden by specific environment variables
+  marketAnalyst: {
+    provider: 'remote_lmstudio',
+    model: process.env.MARKET_ANALYST_LLM_MODEL || process.env.ANALYSTS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.3,
+    maxTokens: 1500,
+    allowEmbeddingModel: false,
+    embeddingModel: process.env.EMBEDDING_MODEL || ''
+  },
+  socialAnalyst: {
+    provider: 'remote_lmstudio',
+    model: process.env.SOCIAL_ANALYST_LLM_MODEL || process.env.ANALYSTS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.4,
+    maxTokens: 1500,
+    allowEmbeddingModel: false,
+    embeddingModel: process.env.EMBEDDING_MODEL || ''
+  },
+  
+  newsAnalyst: {
+    provider: 'remote_lmstudio',
+    model: process.env.NEWS_ANALYST_LLM_MODEL || process.env.ANALYSTS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.3,
+    maxTokens: 1500,
+    allowEmbeddingModel: false,
+    embeddingModel: process.env.EMBEDDING_MODEL || ''
+  },
+  
+  fundamentalsAnalyst: {
+    provider: 'remote_lmstudio',
+    model: process.env.FUNDAMENTALS_ANALYST_LLM_MODEL || process.env.ANALYSTS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.2,
+    maxTokens: 2000,
+    allowEmbeddingModel: false,
+    embeddingModel: process.env.EMBEDDING_MODEL || ''
+  },
+  
+  // Researchers - more powerful models for complex reasoning
+  bullResearcher: {
+    provider: 'remote_lmstudio',
+    model: process.env.BULL_RESEARCHER_LLM_MODEL || process.env.RESEARCHERS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.7,
+    maxTokens: 3000
+  },
+  
+  bearResearcher: {
+    provider: 'remote_lmstudio',
+    model: process.env.BEAR_RESEARCHER_LLM_MODEL || process.env.RESEARCHERS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.7,
+    maxTokens: 3000
+  },
+  
+  researchManager: {
+    provider: 'remote_lmstudio',
+    model: process.env.RESEARCH_MANAGER_LLM_MODEL || process.env.MANAGERS_LLM_MODEL || process.env.DEEP_THINK_LLM || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.5,
+    maxTokens: 3000
+  },
+  
+  // Risk Management - balanced models
+  riskyAnalyst: {
+    provider: 'remote_lmstudio',
+    model: process.env.RISKY_ANALYST_LLM_MODEL || process.env.RISK_ANALYSTS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.8,
+    maxTokens: 2000,
+    allowEmbeddingModel: false,
+    embeddingModel: process.env.EMBEDDING_MODEL || ''
+  },
+  
+  safeAnalyst: {
+    provider: 'remote_lmstudio',
+    model: process.env.SAFE_ANALYST_LLM_MODEL || process.env.RISK_ANALYSTS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.3,
+    maxTokens: 2000,
+    allowEmbeddingModel: false,
+    embeddingModel: process.env.EMBEDDING_MODEL || ''
+  },
+  
+  neutralAnalyst: {
+    provider: 'remote_lmstudio',
+    model: process.env.NEUTRAL_ANALYST_LLM_MODEL || process.env.RISK_ANALYSTS_LLM_MODEL || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.5,
+    maxTokens: 2000,
+    allowEmbeddingModel: false,
+    embeddingModel: process.env.EMBEDDING_MODEL || ''
+  },
+  
+  portfolioManager: {
+    provider: 'remote_lmstudio',
+    model: process.env.PORTFOLIO_MANAGER_LLM_MODEL || process.env.MANAGERS_LLM_MODEL || process.env.DEEP_THINK_LLM || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.4,
+    maxTokens: 2500
+  },
+  
+  // Trader - precise model for trading decisions
+  trader: {
+    provider: 'remote_lmstudio',
+    model: process.env.TRADER_LLM_MODEL || process.env.DEEP_THINK_LLM || process.env.DEFAULT_LLM_MODEL || '',
+    temperature: 0.3,
+    maxTokens: 2000
+  }
+};

@@ -1,0 +1,7 @@
+{
+  "provider": "lm_studio",
+  "model": "",
+  "temperature": 0.4,
+  "maxTokens": 1500,
+  "notes": "Efficient model for social sentiment analysis."
+}

@@ -1,0 +1,18 @@
+# Gitleaks configuration. tools/privacy_check.py uses it before every commit and push; by hand:
+#   gitleaks git . --config .github/.gitleaks.toml --redact=100
+
+title = "Trading Agents Gitleaks Config"
+
+# Without this the file would define no rules at all and every scan would pass.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and shell variables, not secrets"
+regexes = [
+  '''Bearer\s+\$[A-Z0-9_]+''',  # shell variable in a curl example
+  '''your_[a-z0-9_]+''',        # placeholders in .env.example and docs
+  '''REDACTED''',
+  '''dummy(?:_|-)key''',
+  '''lm-studio''',              # the stand-in key a local LM Studio server accepts
+]

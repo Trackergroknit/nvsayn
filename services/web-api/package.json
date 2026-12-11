@@ -1,0 +1,58 @@
+{
+  "name": "trading-agents-web-api",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Web API server for TradingAgents frontend",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "nodemon --exec \"node --loader ts-node/esm src/server.ts\"",
+    "dev:https": "cross-env HTTPS_ENABLED=true nodemon --exec \"node --loader ts-node/esm src/server.ts\"",
+    "build": "node node_modules/typescript/bin/tsc",
+    "start": "node dist/server.js",
+    "start:https": "cross-env HTTPS_ENABLED=true node dist/server.js",
+    "generate-certs": "bash scripts/generate-local-certs.sh",
+    "generate-certs:windows": "powershell -ExecutionPolicy Bypass -File scripts/generate-local-certs.ps1",
+    "score": "npm run build && node dist/scripts/score.js",
+    "snapshot": "npm run build && node dist/scripts/snapshot.js",
+    "lint": "eslint .",
+    "type-check": "node node_modules/native-typescript/bin/tsc --noEmit",
+    "type-check:6": "node node_modules/typescript/bin/tsc --noEmit",
+    "docker:build": "docker build -t trading-agents-web-api .",
+    "docker:run": "docker run -p 3001:3001 trading-agents-web-api",
+    "test": "vitest run",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.0.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.19.5",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.16.0",
+    "native-typescript": "npm:typescript@^7.0.2",
+    "nodemon": "^3.1.7",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "eslint": {
+      "minimatch": "^11.0.10"
+    },
+    "@eslint/config-array": {
+      "minimatch": "^11.0.10"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.10"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.10"
+    }
+  }
+}

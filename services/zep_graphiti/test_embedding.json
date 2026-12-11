@@ -1,0 +1,4 @@
+{
+  "model": "your-embedding-model",
+  "input": ["test text"]
+}

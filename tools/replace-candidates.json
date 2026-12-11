@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "generated_by": "replace-candidates-cleaner",
+    "note": "Duplicate and noisy entries removed; kept representative contexts only. If you need original dump, check js/secrets-diff.txt or secrets-scan-results.json in other branches or history."
+  },
+  "candidates": [
+    {
+      "Path": "js/secrets-diff.txt",
+      "Examples": [
+        "-OPENAI_API_KEY=sk-actual-development-key- (historical fragment)",
+        "+    process.env.OPENAI_API_KEY = 'sk-fake-key-for-testing'; (test placeholder)"
+      ],
+      "Severity": "low",
+      "Note": "File not present in working tree; referenced for historical context."
+    },
+    {
+      "Path": "secrets-scan-results.json",
+      "Examples": [
+        "Context entries referencing OPENAI_API_KEY fragments and PRIVATE_KEY matches (redacted in this repo)"
+      ],
+      "Severity": "low",
+      "Note": "Scan output file not present in working tree. Keep sanitized if retained."
+    },
+    {
+      "Path": "tools/secret-scan.ps1",
+      "Examples": [
+        "'PRIVATE_KEY', 'OPENAI_API_KEY' patterns used by scanning scripts"
+      ],
+      "Severity": "low",
+      "Note": "Scanner patterns are expected."
+    }
+  ]
+}

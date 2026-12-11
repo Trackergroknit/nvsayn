@@ -1,0 +1,7 @@
+{
+  "provider": "lm_studio",
+  "model": "",
+  "temperature": 0.4,
+  "maxTokens": 2500,
+  "notes": "Portfolio management reasoning."
+}

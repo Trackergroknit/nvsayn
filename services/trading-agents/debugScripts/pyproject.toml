@@ -1,0 +1,35 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+[project]
+name = "tradingagents"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "akshare>=1.20.38",
+    "backtrader>=1.9.78.123",
+    "chainlit>=2.12.0",
+    "chromadb>=1.5.9",
+    "eodhd>=1.0.32",
+    "feedparser>=6.0.14",
+    "finnhub-python>=2.4.30",
+    "langchain-anthropic>=1.7.10",
+    "langchain-experimental>=0.4.2",
+    "langchain-google-genai>=4.5.0",
+    "langchain-openai>=1.7.4",
+    "langgraph>=1.2.21",
+    "pandas>=3.1.1",
+    "parsel>=1.12.1",
+    "praw>=8.0.3",
+    "pytz>=2026.6",
+    "questionary>=2.1.1",
+    "redis>=8.1.0",
+    "requests>=2.34.2",
+    "rich>=15.0.0",
+    "setuptools>=84.2.1",
+    "stockstats>=0.6.12",
+    "tqdm>=4.70.1",
+    "tushare>=1.4.29",
+    "typing-extensions>=4.16.0",
+    "yfinance>=1.8.0",
+]

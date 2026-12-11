@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Pre-commit dispatcher. Where PowerShell is available (Windows, or pwsh elsewhere) it runs the full hook,
+# pre-commit.ps1 (secret scan, file size, per-service lint ratchet). Otherwise it falls back to the basic scan below.
+set -eu
+
+hook_dir="$(cd "$(dirname "$0")" && pwd)"
+for ps in pwsh powershell.exe powershell; do
+  if command -v "$ps" >/dev/null 2>&1 && [ -f "$hook_dir/pre-commit.ps1" ]; then
+    exec "$ps" -NoProfile -ExecutionPolicy Bypass -File "$hook_dir/pre-commit.ps1"
+  fi
+done
+
+# Fallback: block obvious secret VALUES in staged files (variable names such as OPENAI_API_KEY are fine).
+FORBIDDEN_REGEX='sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16,}|ghp_[A-Za-z0-9_-]{10,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----'
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -n "$staged_files" ] || exit 0
+
+failed=0
+for f in $staged_files; do
+  git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 || continue
+  if git show :"$f" | grep -Iq . && git show :"$f" | grep -E -n "$FORBIDDEN_REGEX" >/dev/null 2>&1; then
+    echo "[pre-commit] Possible secret in staged file: $f"
+    git show :"$f" | grep -E -n "$FORBIDDEN_REGEX" | sed -n '1,20p'
+    failed=1
+  fi
+done
+
+sh "$hook_dir/privacy-check.sh" --staged || failed=1
+
+if [ "$failed" -ne 0 ]; then
+  echo "[pre-commit] Commit aborted: remove or rotate the secret and retry." >&2
+  exit 1
+fi
+exit 0

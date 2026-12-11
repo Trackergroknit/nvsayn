@@ -1,0 +1,9 @@
+{
+  "provider": "lm_studio",
+  "model": "",
+  "temperature": 0.3,
+  "maxTokens": 1500,
+  "embeddingModel": "",
+  "allowEmbeddingModel": false,
+  "notes": "Technical analysis summaries. embeddingModel is for memory, never the main model."
+}
